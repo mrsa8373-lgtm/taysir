@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبر معلوماتك - تيسير</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #f7f3ea;
+            font-family: "Amiri", "Traditional Arabic", Arial, sans-serif;
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .quiz-box {
+            background: white;
+            max-width: 550px;
+            margin: auto;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px #00000015;
+        }
+
+        h1 { color: #9a762c; }
+
+        button {
+            display: block;
+            width: 100%;
+            margin: 12px 0;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #9a762c;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover { background: #785a20; }
+
+        #result {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+
+        #continueBtn {
+            display: none;
+            background: #218838;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+    <h1>🧠 اختبر معلوماتك</h1>
+
+    <h2 id="question"></h2>
+
+    <div id="answers"></div>
+
+    <p id="result"></p>
+
+    <button id="continueBtn" onclick="nextStage()">
+        الانتقال للمرحلة التالية ←
+    </button>
+</div>
+
+<script>
+    const currentLanguage = localStorage.getItem("siteLanguage") || "ar";
+    const quizUI = {
+      ar: { title:"🧠 اختبر معلوماتك",next:"الانتقال للمرحلة التالية ←",yes:"✅ إجابة صحيحة! أحسنت",no:"❌ إجابة غير صحيحة، حاول مرة أخرى",missing:"لا يوجد اختبار لهذه المرحلة." },
+      en: { title:"🧠 Test Your Knowledge",next:"Continue to the next stage →",yes:"✅ Correct! Well done",no:"❌ Incorrect. Try again",missing:"No quiz is available for this stage." },
+      id: { title:"🧠 Uji Pengetahuan Anda",next:"Lanjut ke tahap berikutnya →",yes:"✅ Benar! Bagus sekali",no:"❌ Jawaban salah. Coba lagi",missing:"Tidak ada kuis untuk tahap ini." }
+    };
+    const ui = quizUI[currentLanguage] || quizUI.ar;
+    document.documentElement.lang=currentLanguage;
+    document.documentElement.dir=currentLanguage==='ar'?'rtl':'ltr';
+    document.querySelector('.quiz-box h1').textContent=ui.title;
+    document.getElementById('continueBtn').textContent=ui.next;
+    const quizzes = [
+        {
+            question: "متى يبدأ الحاج بالإحرام؟",
+            answers: [
+                "بعد الوصول إلى منى",
+                "عند الميقات",
+                "بعد الوقوف بعرفة"
+            ],
+            correct: 1
+        },
+        {
+            question: "ماذا يفعل الحاج في منى يوم التروية؟",
+            answers: [
+                "يبيت في منى",
+                "يطوف طواف الوداع",
+                "يرمي جمرة العقبة"
+            ],
+            correct: 0
+        },
+        {
+            question: "ما الركن الأساسي في يوم عرفة؟",
+            answers: [
+                "رمي الجمرات",
+                "الوقوف بعرفة",
+                "طواف الوداع"
+            ],
+            correct: 1
+        },
+        {
+            question: "إلى أين يتوجه الحاج بعد عرفة؟",
+            answers: [
+                "مزدلفة",
+                "منى",
+                "مكة"
+            ],
+            correct: 0
+        },
+        {
+            question: "ماذا يفعل الحاج في يوم النحر؟",
+            answers: [
+                "يقف بعرفة",
+                "يرمي جمرة العقبة",
+                "يبدأ الإحرام"
+            ],
+            correct: 1
+        },
+        {
+            question: "كم عدد أشواط طواف الإفاضة؟",
+            answers: [
+                "خمسة أشواط",
+                "ستة أشواط",
+                "سبعة أشواط"
+            ],
+            correct: 2
+        },
+        {
+            question: "متى يؤدي الحاج طواف الوداع؟",
+            answers: [
+                "عند مغادرة مكة",
+                "قبل الإحرام",
+                "يوم عرفة"
+            ],
+            correct: 0
+        }
+    ];
+
+   const quizTranslations = {
+    en: [
+        {
+            question: "When does a pilgrim enter Ihram?",
+            answers: ["After arriving in Mina", "At the Miqat", "After standing at Arafat"]
+        },
+        {
+            question: "What does a pilgrim do in Mina on the Day of Tarwiyah?",
+            answers: ["Stay overnight in Mina", "Perform the Farewell Tawaf", "Stone Jamrat al-Aqabah"]
+        },
+        {
+            question: "What is the essential ritual on the Day of Arafah?",
+            answers: ["Stoning the Jamarat", "Standing at Arafat", "Farewell Tawaf"]
+        },
+        {
+            question: "Where does a pilgrim go after Arafat?",
+            answers: ["Muzdalifah", "Mina", "Makkah"]
+        },
+        {
+            question: "What does a pilgrim do on the Day of Sacrifice?",
+            answers: ["Stand at Arafat", "Stone Jamrat al-Aqabah", "Enter Ihram"]
+        },
+        {
+            question: "How many circuits are performed in Tawaf al-Ifadah?",
+            answers: ["Five", "Six", "Seven"]
+        },
+        {
+            question: "When does a pilgrim perform the Farewell Tawaf?",
+            answers: ["When leaving Makkah", "Before Ihram", "On the Day of Arafah"]
+        }
+    ],
+
+    id: [
+        {
+            question: "Kapan jemaah haji mulai berihram?",
+            answers: ["Setelah tiba di Mina", "Di Miqat", "Setelah wukuf di Arafah"]
+        },
+        {
+            question: "Apa yang dilakukan jemaah haji di Mina pada Hari Tarwiyah?",
+            answers: ["Bermalam di Mina", "Melakukan Tawaf Wada", "Melempar Jumrah Aqabah"]
+        },
+        {
+            question: "Apa rukun utama pada Hari Arafah?",
+            answers: ["Melempar jumrah", "Wukuf di Arafah", "Tawaf Wada"]
+        },
+        {
+            question: "Ke mana jemaah haji pergi setelah Arafah?",
+            answers: ["Muzdalifah", "Mina", "Makkah"]
+        },
+        {
+            question: "Apa yang dilakukan jemaah haji pada Hari Nahar?",
+            answers: ["Wukuf di Arafah", "Melempar Jumrah Aqabah", "Memulai ihram"]
+        },
+        {
+            question: "Berapa putaran Tawaf Ifadah?",
+            answers: ["Lima", "Enam", "Tujuh"]
+        },
+        {
+            question: "Kapan jemaah haji melakukan Tawaf Wada?",
+            answers: ["Saat meninggalkan Makkah", "Sebelum ihram", "Pada Hari Arafah"]
+        }
+    ]
+};
+
+    const params = new URLSearchParams(window.location.search);
+    const stage = Number(params.get("stage") || 0);
+   const quiz = quizzes[stage];
+
+if (quiz && quizTranslations[currentLanguage]?.[stage]) {
+    const translation = quizTranslations[currentLanguage][stage];
+    quiz.question = translation.question;
+    quiz.answers = translation.answers;
+}
+
+    if (!quiz) {
+        document.getElementById("question").textContent =
+            ui.missing;
+    } else {
+        document.getElementById("question").textContent = quiz.question;
+
+        quiz.answers.forEach((answer, index) => {
+            const button = document.createElement("button");
+            button.textContent = answer;
+
+            button.onclick = function () {
+                const result = document.getElementById("result");
+
+                if (index === quiz.correct) {
+                    result.textContent = ui.yes;
+                    result.style.color = "green";
+
+                    document.getElementById("continueBtn").style.display = "block";
+                } else {
+                    result.textContent = ui.no;
+                    result.style.color = "red";
+                }
+            };
+
+            document.getElementById("answers").appendChild(button);
+        });
+    }
+
+    function nextStage() {
+        const next = stage + 1;
+
+        if (stage === 6) {
+            window.location.href = "congratulations.html";  
+              } else {
+            window.location.href = "mansik.html?stage=" + next;
+        }
+    }
+</script>
+
+</body>
+</html>

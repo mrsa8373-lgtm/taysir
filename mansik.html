@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مناسك الحج - تيسير</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="language.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* تنسيقات خاصة بصفحة شرائح المناسك فقط */
+        .manasik-page { max-width: 1180px; margin: 0 auto; padding: 52px 20px 70px; }
+        .manasik-title { text-align: center; margin: 0 0 12px; color: #6d4c1e; font-size: clamp(2rem, 4vw, 2.8rem); }
+        .manasik-intro { max-width: 760px; margin: 0 auto 30px; text-align: center; line-height: 2; font-size: 1.15rem; color: #625746; }
+        .manasik-slider { position: relative; max-width: 920px; margin: 0 auto; }
+        .manasik-slide { display: none; min-height: 390px; padding: clamp(24px, 5vw, 48px); background: linear-gradient(135deg, #fffdf8 0%, #f6eddb 100%); border: 1px solid rgba(154,118,44,.25); border-radius: 28px; box-shadow: 0 18px 45px rgba(76,55,20,.12); }
+        .manasik-slide.is-active { display: block; animation: manasikFade .28s ease; }
+        @keyframes manasikFade { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .manasik-slide-top { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .manasik-number { flex: 0 0 56px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #9a762c; font-size: 1.4rem; font-weight: 700; box-shadow: 0 6px 15px rgba(154,118,44,.25); }
+        .manasik-slide h2 { color: #68491c; font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
+        .manasik-kicker { color: #9a762c; font-weight: 700; margin: 0 0 8px; }
+        .manasik-detail { color: #403a30; line-height: 2.05; font-size: 1.08rem; margin: 0 0 18px; }
+        .manasik-points { margin: 0; padding: 0 22px 0 0; color: #514838; line-height: 2; }
+        .manasik-points li { padding-right: 4px; margin: 4px 0; }
+        .manasik-note { margin-top: 22px; padding: 13px 16px; border-right: 4px solid #b28a3e; background: rgba(255,255,255,.72); border-radius: 10px; color: #5b4a2d; line-height: 1.9; }
+        .manasik-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 22px auto 0; max-width: 920px; }
+        .manasik-arrow { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-width: 126px; border: 0; border-radius: 999px; padding: 12px 20px; color: #fff; background: #9a762c; font: inherit; font-weight: 700; cursor: pointer; transition: background .2s, transform .2s; }
+        .manasik-arrow:hover { background: #78591f; transform: translateY(-1px); }
+        .manasik-arrow:focus-visible, .manasik-dot:focus-visible { outline: 3px solid #d7b66c; outline-offset: 3px; }
+        .manasik-progress { flex: 1; text-align: center; color: #6a5a40; font-weight: 700; }
+        .manasik-dots { display: flex; justify-content: center; gap: 9px; margin-top: 18px; flex-wrap: wrap; }
+        .manasik-dot { width: 11px; height: 11px; border: 0; border-radius: 50%; padding: 0; background: #d8c8a8; cursor: pointer; }
+        .manasik-dot.is-active { width: 27px; border-radius: 99px; background: #9a762c; }
+        .back-btn { display: block; margin: 34px auto 0; }
+        @media (max-width: 600px) {
+            .manasik-page { padding: 34px 14px 48px; }
+            .manasik-slide { min-height: 0; border-radius: 20px; }
+            .manasik-controls { gap: 8px; }
+            .manasik-arrow { min-width: 0; padding: 11px 14px; }
+            .manasik-progress { font-size: .9rem; }
+        }
+        @media (prefers-reduced-motion: reduce) { .manasik-slide.is-active { animation: none; } }
+        .hajj-types { margin-top: 25px; padding-top: 18px; border-top: 1px solid #ddcda9; }
+        .hajj-types h3 { color: #68491c; font-size: 1.5rem; margin: 0 0 15px; }
+        .hajj-types-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+        .hajj-type { background: rgba(255,255,255,.85); padding: 16px; border: 1px solid #e5d5b4; border-radius: 15px; }
+        .hajj-type h4 { color: #886321; margin: 0 0 8px; font-size: 1.25rem; }
+        .hajj-type p, .hajj-types-hint { font-size: 1.02rem; line-height: 1.95; color: #514838; margin: 0; }
+        .hajj-types-hint { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #f4ead6; }
+        @media(max-width:750px) { .hajj-types-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="logo"><img src="images/IMG_1240.PNG" alt="شعار تيسير"></div>
+        <nav>
+            <a href="index.php" data-i18n="home">الرئيسية</a>
+            <a href="map.html" data-i18n="mapTitle">خريطة المشاعر المقدسة</a>
+            <a href="#manasik" data-i18n="manasikNav">المناسك</a>
+        </nav>
+        <button class="register-btn" data-i18n="register" onclick="window.location.href='register.php'">التسجيل</button>
+    </header>
+
+    <main class="manasik-page" id="manasik">
+        <h1 class="manasik-title" data-i18n="manasikPageTitle">مناسك الحج</h1>
+        <p class="manasik-intro" data-i18n="manasikIntro">تنقّل بين شرائح تفاعلية توضّح مراحل الحج الأساسية، مع وصف مبسّط وإرشادات تساعدك على فهم تسلسل المناسك.</p>
+
+        <section class="manasik-slider" aria-label="شرائح مناسك الحج">
+            <article class="manasik-slide is-active" aria-hidden="false">
+                <div class="manasik-slide-top"><span class="manasik-number">١</span><div><p class="manasik-kicker">الاستعداد وبداية النسك</p><h2 data-i18n="ihram">الإحرام</h2></div></div>
+                <p class="manasik-detail">يبدأ الحاج بالإحرام من الميقات المحدد له، فينوي الدخول في النسك ويلبّي قائلًا: «لبيك اللهم لبيك، لبيك لا شريك لك لبيك». والإحرام هو نية الدخول في الحج، وليس مجرد ارتداء ملابس الإحرام.</p>
+                <ul class="manasik-points"><li>الاغتسال والتجهّز وارتداء ملابس الإحرام المناسبة.</li><li>عقد نية الحج والتلبية، مع الالتزام بمحظورات الإحرام.</li><li>المحافظة على الرفق بالآخرين واتباع تعليمات الجهات المنظمة.</li></ul>
+                <div class="manasik-note">تختلف تفاصيل النسك بحسب نوع الحج وحال الحاج؛ تعلّم الأحكام من مصدر موثوق أو اسأل مرشدًا مؤهلًا.</div>
+        
+    
+                <section class="hajj-types" aria-label="أنواع الحج">
+                    <h3 data-hajj-i18n="typesTitle">أنواع النسك الثلاثة</h3>
+                    <div class="hajj-types-grid">
+                        <div class="hajj-type"><h4 data-hajj-i18n="tamattuTitle">حج التمتّع</h4><p data-hajj-i18n="tamattuText">يُحرم بالعمرة في أشهر الحج، فيؤدي الطواف والسعي ثم يقصّر ويتحلّل، ويُحرم بالحج من مكة يوم التروية. عليه هدي التمتع إن كان مستطيعًا، وإلا فالصيام وفق الحكم الشرعي.</p></div>
+                        <div class="hajj-type"><h4 data-hajj-i18n="qiranTitle">حج القِران</h4><p data-hajj-i18n="qiranText">يُحرم بالعمرة والحج معًا، أو يدخل الحج على العمرة قبل الشروع في طوافها، ويبقى على إحرامه حتى يتحلّل يوم النحر. يكفيه طواف وسعي للحج والعمرة، وعليه هدي القِران إن استطاع.</p></div>
+                        <div class="hajj-type"><h4 data-hajj-i18n="ifradTitle">حج الإفراد</h4><p data-hajj-i18n="ifradText">يُحرم بالحج وحده دون عمرة، ويبقى على إحرامه حتى وقت التحلّل. لا يجب عليه هدي بسبب نوع النسك، ويؤدي طواف الإفاضة وسعي الحج بحسب حاله.</p></div>
+                    </div>
+                    <p class="hajj-types-hint" data-hajj-i18n="typesHint">تشترك الأنواع الثلاثة في الوقوف بعرفة وسائر أركان الحج، لكن تختلف نية الإحرام وأعمال العمرة والهدي. التفاصيل الفقهية يُرجع فيها إلى مرشد شرعي مؤهل.</p>
+                </section>
+</article>
+            <article class="manasik-slide" aria-hidden="true">
+                <div class="manasik-slide-top"><span class="manasik-number">٢</span><div><p class="manasik-kicker">اليوم الثامن من ذي الحجة</p><h2 data-i18n="mina">منى</h2></div></div>
+                <p class="manasik-detail">يتوجه الحجاج إلى منى في يوم التروية، ويقضون فيها الوقت في الصلاة والذكر والاستعداد للوقوف بعرفة. والمقصود هو السير بهدوء وتنظيم مع المجموعة واتباع المسارات والتعليمات الرسمية.</p>
+                <ul class="manasik-points"><li>التأكد من موقع المخيم ورقم المجموعة ووسيلة التواصل مع المشرف.</li><li>أداء الصلوات وفق الأحكام الشرعية المتعلقة بالسفر والحج.</li><li>تجهيز الماء والأدوية الشخصية الضرورية والاحتياجات الأساسية.</li></ul>
+                <div class="manasik-note">قد تختلف ترتيبات الانتقال والإقامة بحسب البرنامج الرسمي للحملة؛ اتبع توجيهات المشرفين.</div>
+            </article>
+
+            <article class="manasik-slide" aria-hidden="true">
+                <div class="manasik-slide-top"><span class="manasik-number">٣</span><div><p class="manasik-kicker">اليوم التاسع من ذي الحجة</p><h2 data-i18n="arafat">الوقوف بعرفة</h2></div></div>
+                <p class="manasik-detail">الوقوف بعرفة ركن الحج الأعظم. يقضي الحاج هذا اليوم في عرفة مشتغلًا بالدعاء والذكر والاستغفار والتضرع إلى الله، مع الحرص على شرب الماء والراحة وتجنّب التعرض المفرط للشمس.</p>
+                <ul class="manasik-points"><li>التأكد من الوجود داخل حدود عرفة وفي الوقت الشرعي للوقوف.</li><li>الإكثار من الدعاء والتلبية والذكر، مع تخصيص وقت للراحة.</li><li>البقاء مع المجموعة وعدم مغادرة الموقع دون تنسيق.</li></ul>
+                <div class="manasik-note">لا يُشترط صعود جبل الرحمة لصحة الوقوف بعرفة؛ العبرة بالوجود داخل حدود عرفة في وقته.</div>
+            </article>
+
+            <article class="manasik-slide" aria-hidden="true">
+                <div class="manasik-slide-top"><span class="manasik-number">٤</span><div><p class="manasik-kicker">ليلة العاشر من ذي الحجة</p><h2 data-i18n="muzdalifah">مزدلفة</h2></div></div>
+                <p class="manasik-detail">بعد الإفاضة من عرفة يتجه الحجاج إلى مزدلفة، ويصلّون المغرب والعشاء جمعًا وفق الأحكام الشرعية، ويبيتون فيها بحسب الاستطاعة والترتيبات المعتمدة، ثم يستعدون للانتقال إلى منى.</p>
+                <ul class="manasik-points"><li>الالتزام بتعليمات النقل ومواعيد التحرك المعتمدة.</li><li>الراحة والاستعداد لليوم التالي، وجمع الحصى لمن احتاج إليه وفق الإرشادات.</li><li>المحافظة على النظافة وعدم إعاقة ممرات المشاة.</li></ul>
+                <div class="manasik-note">توجد أحكام وتيسيرات لفئات مختلفة من الحجاج؛ يُرجع فيها إلى المرشد الشرعي والجهات الرسمية.</div>
+            </article>
+
+            <article class="manasik-slide" aria-hidden="true">
+                <div class="manasik-slide-top"><span class="manasik-number">٥</span><div><p class="manasik-kicker">أعمال يوم النحر وأيام التشريق</p><h2 data-i18n="jamarat">رمي الجمرات</h2></div></div>
+                <p class="manasik-detail">يرمي الحاج جمرة العقبة يوم النحر، ثم يرمي الجمرات في أيام التشريق وفق ترتيبها وأوقاتها الشرعية. والرمي عبادة تؤدّى بهدوء، وليس المقصود إيذاء الآخرين أو التدافع للوصول إلى مكان قريب.</p>
+                <ul class="manasik-points"><li>التقيد بالوقت والمسار المحددين من الحملة والجهات المنظمة.</li><li>رمي الحصى بالطريقة الصحيحة دون تزاحم أو رمي أشياء كبيرة.</li><li>مساعدة كبار السن وأصحاب الاحتياجات مع الالتزام بتعليمات السلامة.</li></ul>
+                <div class="manasik-note">لا تخاطر بسلامتك من أجل الاقتراب؛ اتبع خطط التفويج والإرشادات الرسمية دائمًا.</div>
+                <section class="hajj-types" aria-label="أعمال يوم النحر حسب نوع النسك">
+                    <h3 data-hajj-i18n="nahrTitle">أعمال يوم النحر حسب نوع النسك</h3>
+                    <div class="hajj-types-grid">
+                        <div class="hajj-type">
+                            <h4 data-hajj-i18n="nahrTamattuTitle">حج التمتّع</h4>
+                            <p data-hajj-i18n="nahrTamattuText">يرمي جمرة العقبة، ويذبح هدي التمتع إن استطاع، ثم يحلق أو يقصّر، ويؤدي طواف الإفاضة وسعي الحج. ومن عجز عن الهدي فله حكم الصيام المقرر شرعًا.</p>
+                        </div>
+                        <div class="hajj-type">
+                            <h4 data-hajj-i18n="nahrQiranTitle">حج القِران</h4>
+                            <p data-hajj-i18n="nahrQiranText">يرمي جمرة العقبة، ويذبح هدي القِران إن استطاع، ثم يحلق أو يقصّر، ويؤدي طواف الإفاضة. ويسعى للحج إذا لم يكن قد سعى سعيًا صحيحًا بعد طواف القدوم.</p>
+                        </div>
+                        <div class="hajj-type">
+                            <h4 data-hajj-i18n="nahrIfradTitle">حج الإفراد</h4>
+                            <p data-hajj-i18n="nahrIfradText">يرمي جمرة العقبة، ثم يحلق أو يقصّر، ويؤدي طواف الإفاضة. ويسعى للحج إن لم يكن قد سعى سعيًا صحيحًا بعد طواف القدوم. ولا يجب عليه الهدي لمجرد الإفراد.</p>
+                        </div>
+                    </div>
+                    <p class="hajj-types-hint" data-hajj-i18n="nahrHint">هذه أبرز أعمال يوم النحر، ولا يلزم أداؤها جميعًا بالترتيب المذكور؛ ففي تقديم بعضها وتأخيرها تيسير وفق الأحكام الشرعية. وتستمر أعمال رمي الجمرات في أيام التشريق.</p>
+                </section>
+            </article>
+
+            <article class="manasik-slide" aria-hidden="true">
+                <div class="manasik-slide-top"><span class="manasik-number">٦</span><div><p class="manasik-kicker">من أعمال يوم النحر</p><h2 data-i18n="tawafIfadah">طواف الإفاضة والسعي</h2></div></div>
+                <p class="manasik-detail">يطوف الحاج حول الكعبة سبعة أشواط طواف الإفاضة، وهو من أركان الحج، ثم يسعى بين الصفا والمروة إذا كان السعي باقيًا عليه بحسب نوع نسكه وما أدّاه سابقًا.</p>
+                <ul class="manasik-points"><li>التأكد من معرفة نقطة بداية الطواف واتّباع اتجاه الحركة المحدد.</li><li>إكمال سبعة أشواط مع تجنّب التدافع والوقوف في الممرات.</li><li>استفسر من مرشدك عن ترتيب الطواف والسعي والتحلل المناسب لحالتك.</li></ul>
+                <div class="manasik-note">قد يختلف ترتيب بعض الأعمال باختلاف نوع النسك والقدرة والظروف؛ استفتِ مرشدًا مؤهلًا عند الحاجة.</div>
+            <p class="hajj-types-hint" data-hajj-i18n="saiNote">في التمتع يُؤدّى سعي الحج بعد طواف الإفاضة. أما القارن والمفرد، فيجوز أن يكونا قد سعيا بعد طواف القدوم، فلا يلزمهما إعادة السعي إذا كان قد وقع صحيحًا.</p>
+            </article>
+
+            <article class="manasik-slide" aria-hidden="true">
+                <div class="manasik-slide-top"><span class="manasik-number">٧</span><div><p class="manasik-kicker">ختام الرحلة قبل مغادرة مكة</p><h2 data-i18n="tawafWadaa">طواف الوداع</h2></div></div>
+                <p class="manasik-detail">يكون طواف الوداع عند إرادة مغادرة مكة بعد إتمام أعمال الحج، وهو واجب على من وجب عليه وفق الأحكام الشرعية، مع وجود أحكام خاصة لبعض الفئات، ومنها الحائض والنفساء.</p>
+                <ul class="manasik-points"><li>التنسيق مع الحملة بشأن وقت المغادرة والنقل والأمتعة.</li><li>إتمام الطواف وفق الأحكام الشرعية المتعلقة بحالة الحاج.</li><li>التأكد من الأغراض الشخصية ومواعيد التجمع قبل السفر.</li></ul>
+                <div class="manasik-note">هذا المحتوى للتعريف العام ولا يغني عن الفتوى الشرعية أو تعليمات الجهات الرسمية للحج.</div>
+            </article>
+        </section>
+
+        <div class="manasik-controls" aria-label="التحكم بشرائح المناسك">
+            <button class="manasik-arrow" id="manasikPrev" type="button" aria-label="الشريحة السابقة">→ السابقة</button>
+            <div class="manasik-progress" id="manasikProgress" aria-live="polite">الشريحة ١ من ٧</div>
+            <button class="manasik-arrow" id="manasikNext" type="button" aria-label="الشريحة التالية">التالية ←</button>
+        </div>
+        <div class="manasik-dots" id="manasikDots" aria-label="اختيار شريحة"></div>
+
+        <button class="back-btn" data-i18n="backHome" onclick="window.location.href='index.php'">العودة للرئيسية</button>
+    </main>
+
+    <footer>
+        <h2 data-i18n="footerTitle">تيسير - محاكي الحج</h2>
+    </footer>
+
+    <script>
+        (() => {
+            const slides = Array.from(document.querySelectorAll('.manasik-slide'));
+            const prev = document.getElementById('manasikPrev');
+            const next = document.getElementById('manasikNext');
+            const progress = document.getElementById('manasikProgress');
+            const dotsWrap = document.getElementById('manasikDots');
+            let current = Number(new URLSearchParams(window.location.search).get("stage")) || 0;
+            const numerals = ['١','٢','٣','٤','٥','٦','٧'];
+
+            slides.forEach((slide, index) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'manasik-dot' + (index === 0 ? ' is-active' : '');
+                dot.setAttribute('aria-label', 'الانتقال إلى الشريحة ' + (index + 1));
+                dot.addEventListener('click', () => showSlide(index));
+                dotsWrap.appendChild(dot);
+            });
+            const dots = Array.from(dotsWrap.querySelectorAll('.manasik-dot'));
+
+            function showSlide(index) {
+                current = (index + slides.length) % slides.length;
+                slides.forEach((slide, i) => {
+                    const active = i === current;
+                    slide.classList.toggle('is-active', active);
+                    slide.setAttribute('aria-hidden', String(!active));
+                });
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('is-active', i === current);
+                    if (i === current) dot.setAttribute('aria-current', 'step');
+                    else dot.removeAttribute('aria-current');
+                });
+                progress.textContent = 'الشريحة ' + numerals[current] + ' من ' + numerals[slides.length - 1];
+                prev.disabled = false;
+                next.disabled = false;
+                if (typeof applyManasikTranslations === "function") {
+    applyManasikTranslations(localStorage.getItem("siteLanguage") || "ar");
+}
+            }
+            prev.addEventListener('click', () => showSlide(current - 1));
+        next.addEventListener('click', () => {
+    window.location.href = "quiz.html?stage=" + current;
+});
+            document.addEventListener('keydown', event => {
+                if (event.altKey || event.ctrlKey || event.metaKey) return;
+                if (event.key === 'ArrowLeft') showSlide(current + 1);
+                if (event.key === 'ArrowRight') showSlide(current - 1);
+            });
+         showSlide(current);
+        })();
+    </script>
+    <script src="mansik-translations.js"></script>
+    <script src="hajj-types-translations.js"></script>
+    <script>
+applyManasikTranslations(localStorage.getItem("siteLanguage") || "ar");
+    </script>
+<script>
+function checkIhram(button, isCorrect) {
+    const result = document.getElementById("ihram-result");
+
+    if (isCorrect) {
+        result.textContent = "✅ أحسنت! إجابة صحيحة";
+        result.style.color = "green";
+    } else {
+        result.textContent = "❌ إجابة غير صحيحة، حاول مرة أخرى";
+        result.style.color = "red";
+    }
+}
+</script>
+<style>
+.manasik-points li{cursor:pointer;border-radius:8px;padding:2px 8px;transition:background .2s}
+.manasik-points li:hover{background:rgba(154,118,44,.12)}
+.manasik-points li.done{background:#e8f3df;color:#2f6b2f}
+.manasik-points li.done::before{content:"✓ ";font-weight:700}
+.tap-hint{margin:14px 0 6px;font-size:.98rem;color:#886321}.tap-hint b{background:#9a762c;color:#fff;border-radius:999px;padding:1px 10px;margin-inline-start:6px}
+.manasik-slide.all-done .manasik-number{background:#2f7a2f!important;color:#fff}
+.manasik-note.fold{cursor:pointer;max-height:2.6em;overflow:hidden;position:relative;padding-inline-end:34px}
+.manasik-note.fold::after{content:"▾";position:absolute;inset-inline-end:12px;top:8px}
+.manasik-note.fold.open{max-height:none}.manasik-note.fold.open::after{content:"▴"}
+</style>
+<script>
+(function(){
+const lang=localStorage.getItem("siteLanguage")||"ar";
+const H={ar:"اضغط على كل نقطة بعد فهمها لتعليمها ✓",en:"Tap each point once you understand it ✓",id:"Ketuk tiap poin setelah memahaminya ✓"};
+let st={};try{st=JSON.parse(localStorage.getItem("taysirDone")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("taysirDone",JSON.stringify(st))}catch(e){}};
+document.querySelectorAll(".manasik-slide").forEach((s,si)=>{
+ const ul=s.querySelector(".manasik-points");if(!ul)return;
+ const lis=[...ul.querySelectorAll("li")];
+ const hint=document.createElement("p");hint.className="tap-hint";
+ hint.innerHTML="<span>"+(H[lang]||H.ar)+"</span><b></b>";ul.before(hint);
+ const upd=()=>{const n=lis.filter(l=>l.classList.contains("done")).length;hint.querySelector("b").textContent=n+"/"+lis.length;s.classList.toggle("all-done",n===lis.length)};
+ lis.forEach((li,i)=>{const k=si+"-"+i;li.classList.toggle("done",!!st[k]);li.tabIndex=0;li.setAttribute("role","button");
+  const tg=()=>{li.classList.toggle("done");st[k]=li.classList.contains("done");save();upd()};
+  li.addEventListener("click",tg);
+  li.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}})});
+ upd();
+ const n=s.querySelector(".manasik-note");if(n){n.classList.add("fold");n.addEventListener("click",()=>n.classList.toggle("open"))}
+});
+})();
+</script>
+<style>
+.hajj-types-grid{align-items:start}
+.hajj-type{cursor:pointer;transition:box-shadow .2s,background .2s}
+.hajj-type:hover{background:#fff;box-shadow:0 6px 18px rgba(76,55,20,.12)}
+.hajj-type h4{margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hajj-type h4::after{content:"▾";color:#9a762c;font-size:1rem}
+.hajj-type p{display:none}
+.hajj-type.open{grid-column:1/-1;padding:22px;background:#fff;border-color:#d9bd7b;box-shadow:0 10px 26px rgba(76,55,20,.18)}
+.hajj-type.open h4{margin-bottom:10px;font-size:1.5rem}
+.hajj-type.open h4::after{content:"▴"}
+.hajj-type.open p{display:block;font-size:1.15rem;animation:manasikFade .28s ease}
+</style>
+<script>
+(function(){
+document.querySelectorAll(".hajj-type").forEach(c=>{
+ c.tabIndex=0;c.setAttribute("role","button");c.setAttribute("aria-expanded","false");
+ const tg=()=>{const o=!c.classList.contains("open");
+  c.parentElement.querySelectorAll(".hajj-type.open").forEach(x=>{x.classList.remove("open");x.setAttribute("aria-expanded","false")});
+  if(o){c.classList.add("open");c.setAttribute("aria-expanded","true")}};
+ c.addEventListener("click",tg);
+ c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}});
+});
+})();
+</script>
+</body>
+</html>

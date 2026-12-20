@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>رحلة الحاج إلى المشاعر المقدسة</title>
+
+    <!-- Leaflet -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f7f4ec;
+            font-family: "Amiri", "Traditional Arabic", Arial, sans-serif;
+            color: #333;
+        }
+
+        .page {
+            width: 95%;
+            max-width: 1250px;
+            margin: 25px auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 10px 0 5px;
+            font-size: 32px;
+            color: #333;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 20px;
+            font-size: 17px;
+        }
+
+        .layout {
+            display: flex;
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        /* =========================
+           الخريطة
+        ========================= */
+
+        .map-box {
+            flex: 1;
+            min-width: 0;
+            min-height: 650px;
+            background: white;
+            padding: 10px;
+            border-radius: 22px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        #map {
+            width: 100%;
+            height: 630px;
+            border-radius: 16px;
+        }
+
+        /* =========================
+           مراحل الرحلة
+        ========================= */
+
+        .steps {
+            width: 290px;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.95);
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        .steps h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 18px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px;
+            margin-bottom: 10px;
+            border-radius: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .step:focus-visible {
+            outline: 2px solid #9A762C;
+            outline-offset: 3px;
+        }
+
+        .number {
+            min-width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .green {
+            background: #e8f5e9;
+        }
+
+        .green .number {
+            background: #2e9d50;
+        }
+
+        .blue {
+            background: #e8f0fb;
+        }
+
+        .blue .number {
+            background: #2878d8;
+        }
+
+        .yellow {
+            background: #fff9df;
+        }
+
+        .yellow .number {
+            background: #d6a900;
+        }
+
+        .orange {
+            background: #fff0df;
+        }
+
+        .orange .number {
+            background: #df791c;
+        }
+
+        .red {
+            background: #fbe9e9;
+        }
+
+        .red .number {
+            background: #d93232;
+        }
+
+        /* =========================
+           زر تحديد الموقع
+        ========================= */
+
+        .location-button {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .location-button:hover {
+            background: #f5f5f5;
+        }
+
+        /* =========================
+           أيقونات الخريطة
+        ========================= */
+
+        .map-icon {
+            background: transparent;
+            border: none;
+            font-size: 34px;
+            text-align: center;
+            line-height: 40px;
+        }
+
+        .home-icon {
+            font-size: 38px;
+        }
+
+        /* =========================
+           اختيار اللغة
+        ========================= */
+
+        .language-container {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0 20px;
+        }
+
+        .language-select {
+            padding: 9px 18px;
+            border: 1px solid #9A762C;
+            border-radius: 12px;
+            background: white;
+            color: #72541d;
+            font-size: 15px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        /* =========================
+           اتجاه اللغات
+        ========================= */
+
+        html[dir="rtl"] .steps {
+            direction: rtl;
+        }
+
+        html[dir="ltr"] .steps {
+            direction: ltr;
+        }
+
+        /* =========================
+           متجاوب للجوال
+        ========================= */
+
+        @media (max-width: 850px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .steps {
+                width: 100%;
+            }
+
+            .map-box {
+                min-height: 500px;
+            }
+
+            #map {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <h1 data-map-i18n="mapTitle">
+        رحلة الحاج من بيته إلى المشاعر المقدسة
+    </h1>
+
+    <div class="subtitle" data-map-i18n="mapSubtitle">
+        مسار توضيحي لرحلة الحاج خطوة بخطوة
+    </div>
+
+    <!-- اختيار اللغة -->
+    <div class="language-container">
+        <select
+            id="mapLanguage"
+            class="language-select"
+            aria-label="Choose language"
+        >
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="id">🇮🇩 Bahasa Indonesia</option>
+        </select>
+    </div>
+
+    <div class="layout">
+
+        <!-- =========================
+             الخريطة
+        ========================= -->
+
+        <div class="map-box">
+            <div id="map"></div>
+        </div>
+
+        <!-- =========================
+             مراحل الرحلة
+        ========================= -->
+
+        <div class="steps">
+
+            <h2 data-map-i18n="stagesTitle">
+                مراحل الرحلة
+            </h2>
+
+            <div class="step green" tabindex="0" role="button">
+                <div class="number">1</div>
+                <div>
+                    <b data-map-i18n="stage1">
+                        من المنزل إلى مكة
+                    </b>
+                    <div data-map-i18n="stage1Sub">
+                        بداية رحلة الحاج
+                    </div>
+                </div>
+            </div>
+
+            <div class="step blue" tabindex="0" role="button">
+                <div class="number">2</div>
+                <div>
+                    <b data-map-i18n="stage2">
+                        من مكة إلى منى
+                    </b>
+                    <div data-map-i18n="stage2Sub">
+                        التوجه إلى منى
+                    </div>
+                </div>
+            </div>
+
+            <div class="step yellow" tabindex="0" role="button">
+                <div class="number">3</div>
+                <div>
+                    <b data-map-i18n="stage3">
+                        من منى إلى عرفات
+                    </b>
+                    <div data-map-i18n="stage3Sub">
+                        الوقوف بعرفة
+                    </div>
+                </div>
+            </div>
+
+            <div class="step orange" tabindex="0" role="button">
+                <div class="number">4</div>
+                <div>
+                    <b data-map-i18n="stage4">
+                        من عرفات إلى مزدلفة
+                    </b>
+                    <div data-map-i18n="stage4Sub">
+                        المبيت في مزدلفة
+                    </div>
+                </div>
+            </div>
+
+            <div class="step red" tabindex="0" role="button">
+                <div class="number">5</div>
+                <div>
+                    <b data-map-i18n="stage5">
+                        من مزدلفة إلى الجمرات
+                    </b>
+                    <div data-map-i18n="stage5Sub">
+                        رمي الجمرات
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =====================================================
+   الترجمات: العربية والإنجليزية والإندونيسية
+===================================================== */
+
+const mapTranslations = {
+
+    ar: {
+        pageTitle: "رحلة الحاج إلى المشاعر المقدسة",
+        mapTitle: "رحلة الحاج من بيته إلى المشاعر المقدسة",
+        mapSubtitle: "مسار توضيحي لرحلة الحاج خطوة بخطوة",
+        stagesTitle: "مراحل الرحلة",
+
+        stage1: "من المنزل إلى مكة",
+        stage1Sub: "بداية رحلة الحاج",
+        stage2: "من مكة إلى منى",
+        stage2Sub: "التوجه إلى منى",
+        stage3: "من منى إلى عرفات",
+        stage3Sub: "الوقوف بعرفة",
+        stage4: "من عرفات إلى مزدلفة",
+        stage4Sub: "المبيت في مزدلفة",
+        stage5: "من مزدلفة إلى الجمرات",
+        stage5Sub: "رمي الجمرات",
+
+        stage1Text: "بداية رحلة الحاج من موقعه الحالي إلى مكة المكرمة.",
+        stage2Text: "يتوجه الحاج من مكة المكرمة إلى مشعر منى.",
+        stage3Text: "يتوجه الحاج من منى إلى مشعر عرفات.",
+        stage4Text: "بعد الوقوف بعرفة يتوجه الحاج إلى مزدلفة.",
+        stage5Text: "يتوجه الحاج من مزدلفة إلى الجمرات.",
+
+        makkah: "مكة المكرمة",
+        makkahDesc: "المسجد الحرام",
+        mina: "منى",
+        minaDesc: "مشعر منى",
+        arafat: "عرفات",
+        arafatDesc: "مشعر عرفات",
+        muzdalifah: "مزدلفة",
+        muzdalifahDesc: "مشعر مزدلفة",
+        jamarat: "الجمرات",
+        jamaratDesc: "رمي الجمرات",
+        home: "بيت الحاج",
+        currentLocation: "موقعك الحالي",
+
+        locationButton: "📍 تحديد موقعي",
+        locationTitle: "تحديد موقع بيت الحاج",
+        unsupported: "المتصفح لا يدعم تحديد الموقع.",
+        locationError: "لم يتم تحديد موقعك.\n\nاسمحي للموقع بالوصول إلى موقعك ثم أعيدي المحاولة."
+    },
+
+    en: {
+        pageTitle: "Pilgrim's Journey to the Holy Sites",
+        mapTitle: "The Pilgrim's Journey from Home to the Holy Sites",
+        mapSubtitle: "A step-by-step illustration of the pilgrim's journey",
+        stagesTitle: "Journey Stages",
+
+        stage1: "From Home to Makkah",
+        stage1Sub: "Beginning of the pilgrimage",
+        stage2: "From Makkah to Mina",
+        stage2Sub: "Travel to Mina",
+        stage3: "From Mina to Arafat",
+        stage3Sub: "Standing at Arafat",
+        stage4: "From Arafat to Muzdalifah",
+        stage4Sub: "Overnight stay in Muzdalifah",
+        stage5: "From Muzdalifah to Jamarat",
+        stage5Sub: "Stoning of the Jamarat",
+
+        stage1Text: "The pilgrim begins the journey from their current location to Makkah.",
+        stage2Text: "The pilgrim travels from Makkah to Mina.",
+        stage3Text: "The pilgrim travels from Mina to Arafat.",
+        stage4Text: "After standing at Arafat, the pilgrim proceeds to Muzdalifah.",
+        stage5Text: "The pilgrim travels from Muzdalifah to the Jamarat.",
+
+        makkah: "Makkah",
+        makkahDesc: "The Grand Mosque",
+        mina: "Mina",
+        minaDesc: "The holy site of Mina",
+        arafat: "Arafat",
+        arafatDesc: "The holy site of Arafat",
+        muzdalifah: "Muzdalifah",
+        muzdalifahDesc: "The holy site of Muzdalifah",
+        jamarat: "Jamarat",
+        jamaratDesc: "Stoning of the Jamarat",
+        home: "Pilgrim's Home",
+        currentLocation: "Your current location",
+
+        locationButton: "📍 My Location",
+        locationTitle: "Locate the pilgrim's home",
+        unsupported: "Your browser does not support geolocation.",
+        locationError: "Unable to determine your location.\n\nPlease allow location access and try again."
+    },
+
+    id: {
+        pageTitle: "Perjalanan Jemaah Haji ke Tempat-Tempat Suci",
+        mapTitle: "Perjalanan Jemaah Haji dari Rumah ke Tempat-Tempat Suci",
+        mapSubtitle: "Panduan perjalanan haji langkah demi langkah",
+        stagesTitle: "Tahapan Perjalanan",
+
+        stage1: "Dari Rumah ke Makkah",
+        stage1Sub: "Awal perjalanan haji",
+        stage2: "Dari Makkah ke Mina",
+        stage2Sub: "Menuju Mina",
+        stage3: "Dari Mina ke Arafah",
+        stage3Sub: "Wukuf di Arafah",
+        stage4: "Dari Arafah ke Muzdalifah",
+        stage4Sub: "Bermalam di Muzdalifah",
+        stage5: "Dari Muzdalifah ke Jamarat",
+        stage5Sub: "Melontar jumrah",
+
+        stage1Text: "Jemaah haji memulai perjalanan dari lokasi saat ini menuju Makkah.",
+        stage2Text: "Jemaah haji berangkat dari Makkah menuju Mina.",
+        stage3Text: "Jemaah haji berangkat dari Mina menuju Arafah.",
+        stage4Text: "Setelah wukuf di Arafah, jemaah haji menuju Muzdalifah.",
+        stage5Text: "Jemaah haji berangkat dari Muzdalifah menuju Jamarat.",
+
+        makkah: "Makkah",
+        makkahDesc: "Masjidil Haram",
+        mina: "Mina",
+        minaDesc: "Tempat suci Mina",
+        arafat: "Arafah",
+        arafatDesc: "Tempat suci Arafah",
+        muzdalifah: "Muzdalifah",
+        muzdalifahDesc: "Tempat suci Muzdalifah",
+        jamarat: "Jamarat",
+        jamaratDesc: "Melontar jumrah",
+        home: "Rumah Jemaah Haji",
+        currentLocation: "Lokasi Anda saat ini",
+
+        locationButton: "📍 Lokasi Saya",
+        locationTitle: "Temukan lokasi rumah jemaah haji",
+        unsupported: "Browser Anda tidak mendukung fitur lokasi.",
+        locationError: "Lokasi Anda tidak dapat ditentukan.\n\nIzinkan akses lokasi lalu coba lagi."
+    }
+};
+
+
+/* =====================================================
+   قراءة اللغة المحفوظة
+===================================================== */
+
+function normalizeLanguage(value) {
+
+    if (!value) {
+        return null;
+    }
+
+    const lang = String(value).toLowerCase();
+
+    if (lang.startsWith("ar") || lang === "arabic") {
+        return "ar";
+    }
+
+    if (lang.startsWith("en") || lang === "english") {
+        return "en";
+    }
+
+    if (
+        lang.startsWith("id") ||
+        lang === "indonesian" ||
+        lang === "indonesia"
+    ) {
+        return "id";
+    }
+
+    return null;
+}
+
+function getSavedMapLanguage() {
+
+    const keys = [
+        "selectedLanguage",
+        "language",
+        "siteLanguage"
+    ];
+
+    for (const key of keys) {
+
+        const lang = normalizeLanguage(
+            localStorage.getItem(key)
+        );
+
+        if (lang) {
+            return lang;
+        }
+    }
+
+    return "ar";
+}
+
+let currentLanguage = getSavedMapLanguage();
+
+function t(key) {
+    return mapTranslations[currentLanguage][key] || key;
+}
+
+
+/* =====================================================
+   إنشاء الخريطة
+===================================================== */
+
+const map = L.map("map");
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+    }
+).addTo(map);
+
+
+/* =====================================================
+   أماكن المشاعر المقدسة
+===================================================== */
+
+const makkah = [21.4225, 39.8262];
+
+const mina = [21.4133, 39.8931];
+
+const arafat = [21.3549, 39.9841];
+
+const muzdalifah = [21.3891, 39.9410];
+
+const jamarat = [21.4206, 39.8740];
+
+
+/* =====================================================
+   أيقونة بيت الحاج
+===================================================== */
+
+const homeIcon = L.divIcon({
+    html: "🏠",
+    className: "map-icon home-icon",
+    iconSize: [45, 45],
+    iconAnchor: [22, 40]
+});
+
+
+/* =====================================================
+   أيقونات المشاعر
+===================================================== */
+
+const makkahIcon = L.divIcon({
+    html: "🕋",
+    className: "map-icon",
+    iconSize: [45, 45],
+    iconAnchor: [22, 40]
+});
+
+const minaIcon = L.divIcon({
+    html: "⛺",
+    className: "map-icon",
+    iconSize: [45, 45],
+    iconAnchor: [22, 40]
+});
+
+const arafatIcon = L.divIcon({
+    html: "🏜️",
+    className: "map-icon",
+    iconSize: [45, 45],
+    iconAnchor: [22, 40]
+});
+
+const muzdalifahIcon = L.divIcon({
+    html: "🌙",
+    className: "map-icon",
+    iconSize: [45, 45],
+    iconAnchor: [22, 40]
+});
+
+const jamaratIcon = L.divIcon({
+    html: "🪨",
+    className: "map-icon",
+    iconSize: [45, 45],
+    iconAnchor: [22, 40]
+});
+
+
+/* =====================================================
+   إضافة علامات المشاعر إلى الخريطة
+===================================================== */
+
+const makkahMarker = L.marker(makkah, {
+    icon: makkahIcon
+}).addTo(map);
+
+const minaMarker = L.marker(mina, {
+    icon: minaIcon
+}).addTo(map);
+
+const arafatMarker = L.marker(arafat, {
+    icon: arafatIcon
+}).addTo(map);
+
+const muzdalifahMarker = L.marker(muzdalifah, {
+    icon: muzdalifahIcon
+}).addTo(map);
+
+const jamaratMarker = L.marker(jamarat, {
+    icon: jamaratIcon
+}).addTo(map);
+
+
+/* =====================================================
+   متغيرات موقع بيت الحاج
+===================================================== */
+
+let home = null;
+
+let homeMarker = null;
+
+let routeLines = [];
+
+
+/* =====================================================
+   تحديث النوافذ المنبثقة
+===================================================== */
+
+function updateMapPopups() {
+
+    makkahMarker.bindPopup(
+        "<b>🕋 " + t("makkah") + "</b><br>" + t("makkahDesc")
+    );
+
+    minaMarker.bindPopup(
+        "<b>⛺ " + t("mina") + "</b><br>" + t("minaDesc")
+    );
+
+    arafatMarker.bindPopup(
+        "<b>🏜️ " + t("arafat") + "</b><br>" + t("arafatDesc")
+    );
+
+    muzdalifahMarker.bindPopup(
+        "<b>🌙 " + t("muzdalifah") + "</b><br>" + t("muzdalifahDesc")
+    );
+
+    jamaratMarker.bindPopup(
+        "<b>🪨 " + t("jamarat") + "</b><br>" + t("jamaratDesc")
+    );
+
+    if (homeMarker) {
+
+        homeMarker.bindPopup(
+            "<b>🏠 " + t("home") + "</b><br>" + t("currentLocation")
+        );
+
+    }
+}
+
+
+/* =====================================================
+   رسم الرحلة كاملة
+===================================================== */
+
+function drawRoute() {
+
+    if (!home) {
+        return;
+    }
+
+    /* إزالة المسارات القديمة */
+
+    routeLines.forEach(function(line) {
+        map.removeLayer(line);
+    });
+
+    routeLines = [];
+
+    /* -----------------------------------------------
+       الخط الأول: بيت الحاج إلى مكة - أخضر
+    ------------------------------------------------ */
+
+    const line1 = L.polyline(
+        [
+            home,
+            makkah
+        ],
+        {
+            color: "#35a853",
+            weight: 6,
+            opacity: 0.95,
+            dashArray: "12, 10"
+        }
+    ).addTo(map);
+
+    /* -----------------------------------------------
+       الخط الثاني: مكة إلى منى - أزرق
+    ------------------------------------------------ */
+
+    const line2 = L.polyline(
+        [
+            makkah,
+            mina
+        ],
+        {
+            color: "#2878d8",
+            weight: 6,
+            opacity: 0.95,
+            dashArray: "12, 10"
+        }
+    ).addTo(map);
+
+    /* -----------------------------------------------
+       الخط الثالث: منى إلى عرفات - أصفر
+    ------------------------------------------------ */
+
+    const line3 = L.polyline(
+        [
+            mina,
+            arafat
+        ],
+        {
+            color: "#d6a900",
+            weight: 6,
+            opacity: 0.95,
+            dashArray: "12, 10"
+        }
+    ).addTo(map);
+
+    /* -----------------------------------------------
+       الخط الرابع: عرفات إلى مزدلفة - برتقالي
+    ------------------------------------------------ */
+
+    const line4 = L.polyline(
+        [
+            arafat,
+            muzdalifah
+        ],
+        {
+            color: "#df791c",
+            weight: 6,
+            opacity: 0.95,
+            dashArray: "12, 10"
+        }
+    ).addTo(map);
+
+    /* -----------------------------------------------
+       الخط الخامس: مزدلفة إلى الجمرات - أحمر
+    ------------------------------------------------ */
+
+    const line5 = L.polyline(
+        [
+            muzdalifah,
+            jamarat
+        ],
+        {
+            color: "#d93232",
+            weight: 6,
+            opacity: 0.95,
+            dashArray: "12, 10"
+        }
+    ).addTo(map);
+
+    routeLines = [
+        line1,
+        line2,
+        line3,
+        line4,
+        line5
+    ];
+
+    /* إظهار الرحلة كاملة */
+
+    const allPoints = [
+        home,
+        makkah,
+        mina,
+        arafat,
+        muzdalifah,
+        jamarat
+    ];
+
+    const bounds = L.latLngBounds(allPoints);
+
+    map.fitBounds(bounds, {
+        padding: [45, 45]
+    });
+}
+
+
+/* =====================================================
+   تحديد موقع الحاج تلقائيًا
+===================================================== */
+
+function getHajjLocation() {
+
+    if (!navigator.geolocation) {
+
+        alert(t("unsupported"));
+
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            /* الحصول على موقع الجهاز */
+
+            home = [
+                position.coords.latitude,
+                position.coords.longitude
+            ];
+
+            /* إزالة العلامة السابقة */
+
+            if (homeMarker) {
+                map.removeLayer(homeMarker);
+            }
+
+            /* إضافة علامة بيت الحاج */
+
+            homeMarker = L.marker(
+                home,
+                {
+                    icon: homeIcon
+                }
+            ).addTo(map);
+
+            updateMapPopups();
+
+            homeMarker.openPopup();
+
+            /* رسم المسارات */
+
+            drawRoute();
+
+        },
+
+        function(error) {
+
+            alert(t("locationError"));
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+}
+
+
+/* =====================================================
+   زر تحديد موقعي
+===================================================== */
+
+const LocationControl = L.Control.extend({
+
+    options: {
+        position: "topright"
+    },
+
+    onAdd: function() {
+
+        const button = L.DomUtil.create(
+            "button",
+            "location-button"
+        );
+
+        button.type = "button";
+
+        button.id = "locationButton";
+
+        L.DomEvent.disableClickPropagation(button);
+
+        button.onclick = function() {
+            getHajjLocation();
+        };
+
+        return button;
+    }
+});
+
+map.addControl(
+    new LocationControl()
+);
+
+
+/* =====================================================
+   التحكم في مراحل الرحلة
+===================================================== */
+
+const stages = [
+    {
+        nameKey: "stage1",
+        textKey: "stage1Text",
+        color: "#2e9d50"
+    },
+    {
+        nameKey: "stage2",
+        textKey: "stage2Text",
+        color: "#2878d8"
+    },
+    {
+        nameKey: "stage3",
+        textKey: "stage3Text",
+        color: "#e0ad16"
+    },
+    {
+        nameKey: "stage4",
+        textKey: "stage4Text",
+        color: "#e47720"
+    },
+    {
+        nameKey: "stage5",
+        textKey: "stage5Text",
+        color: "#d84b3f"
+    }
+];
+
+function showStage(index) {
+
+    const stage = stages[index];
+
+    if (!stage) {
+        return;
+    }
+
+    /* مواقع بداية المراحل */
+
+    const points = [
+        home,
+        makkah,
+        mina,
+        arafat,
+        muzdalifah
+    ];
+
+    const point = points[index];
+
+    if (!point) {
+
+        getHajjLocation();
+
+        return;
+    }
+
+    /* نقل الخريطة إلى المرحلة */
+
+    map.flyTo(point, 13, {
+        animate: true,
+        duration: 1.5
+    });
+
+    /* إنشاء محتوى النافذة */
+
+    const popupContent =
+        '<div style="direction:' +
+        (currentLanguage === "ar" ? "rtl" : "ltr") +
+        ';text-align:center;font-family:Amiri,Arial,sans-serif;min-width:180px;">' +
+
+        '<h3 style="margin:0 0 8px;color:' +
+        stage.color +
+        ';">' +
+        t(stage.nameKey) +
+        '</h3>' +
+
+        '<p style="margin:0;line-height:1.8;">' +
+        t(stage.textKey) +
+        '</p>' +
+
+        '</div>';
+
+    L.popup({
+        closeButton: true,
+        autoClose: true
+    })
+    .setLatLng(point)
+    .setContent(popupContent)
+    .openOn(map);
+}
+
+
+/* =====================================================
+   جعل مراحل الرحلة قابلة للضغط
+===================================================== */
+
+document.querySelectorAll(".step").forEach(
+    function(item, index) {
+
+        item.addEventListener("click", function() {
+            showStage(index);
+        });
+
+        item.addEventListener("keydown", function(event) {
+
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+                event.preventDefault();
+                showStage(index);
+            }
+        });
+
+    }
+);
+
+
+/* =====================================================
+   تطبيق اللغة على صفحة الخريطة
+===================================================== */
+
+function applyMapLanguage(lang) {
+
+    const normalized = normalizeLanguage(lang);
+
+    currentLanguage = normalized || "ar";
+
+    /* اتجاه الصفحة */
+
+    document.documentElement.lang = currentLanguage;
+
+    document.documentElement.dir =
+        currentLanguage === "ar" ? "rtl" : "ltr";
+
+    /* عنوان الصفحة */
+
+    document.title = t("pageTitle");
+
+    /* ترجمة العناوين والمراحل */
+
+    document.querySelectorAll("[data-map-i18n]").forEach(
+        function(element) {
+
+            const key = element.getAttribute("data-map-i18n");
+
+            if (mapTranslations[currentLanguage][key]) {
+
+                element.textContent = t(key);
+
+            }
+        }
+    );
+
+    /* تحديث زر تحديد الموقع */
+
+    const button = document.getElementById("locationButton");
+
+    if (button) {
+
+        button.textContent = t("locationButton");
+
+        button.title = t("locationTitle");
+
+    }
+
+    /* تحديث النوافذ المنبثقة */
+
+    updateMapPopups();
+
+    /* تحديث قائمة اللغة */
+
+    document.getElementById("mapLanguage").value =
+        currentLanguage;
+
+    /* إغلاق النافذة السابقة عند تغيير اللغة */
+
+    map.closePopup();
+
+    /* حفظ اللغة */
+
+    localStorage.setItem(
+        "selectedLanguage",
+        currentLanguage
+    );
+
+    localStorage.setItem(
+        "language",
+        currentLanguage
+    );
+
+    localStorage.setItem(
+        "siteLanguage",
+        currentLanguage
+    );
+}
+
+
+/* =====================================================
+   تغيير اللغة من القائمة
+===================================================== */
+
+document.getElementById("mapLanguage").addEventListener(
+    "change",
+    function() {
+
+        applyMapLanguage(this.value);
+
+    }
+);
+
+
+/* =====================================================
+   بداية الخريطة
+===================================================== */
+
+map.setView(
+    [21.55, 39.65],
+    9
+);
+
+
+/* =====================================================
+   تشغيل اللغة وتحديد الموقع
+===================================================== */
+
+applyMapLanguage(currentLanguage);
+
+getHajjLocation();
+
+</script>
+
+<style>
+#holyInfo{position:fixed;inset:0;background:rgba(40,28,15,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:5000;font-family:Amiri,Arial,sans-serif}
+#holyInfo.show{display:flex}
+.hi-card{position:relative;background:#fffdf8;border:1px solid #d9bd7b;border-radius:22px;max-width:480px;width:100%;max-height:85vh;overflow:auto;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.hi-x{position:absolute;top:10px;inset-inline-end:12px;border:0;background:none;font-size:30px;cursor:pointer;color:#593d28}
+.hi-card h3{margin:0 0 10px;color:#593d28;font-size:1.7rem}.hi-card p{line-height:1.9;color:#514638;font-size:1.1rem;margin:0 0 12px}
+.hi-card img{width:100%;max-height:170px;object-fit:cover;border-radius:14px;margin-bottom:12px}
+.hi-card h4{margin:6px 0;color:#9a762c}.hi-card ul{margin:0 0 12px;padding-inline-start:20px;line-height:1.9;color:#514638}
+.hi-note{font-size:.9rem!important;background:#f4ead6;border-radius:10px;padding:8px 12px}
+</style>
+<script>
+(function(){
+const D={
+ar:{makkah:["🕋","مكة المكرمة","أقدس بقاع الأرض، وفيها المسجد الحرام والكعبة المشرّفة قبلة المسلمين. منها تبدأ رحلة الحج وإليها يعود الحاج لأداء الطواف.",["طواف الإفاضة والسعي وطواف الوداع تُؤدّى فيها","تحيط بها المواقيت التي يُحرم منها القادمون إليها"]],
+mina:["⛺","منى","وادٍ شرق مكة تُقام فيه مدينة الخيام. يبيت فيه الحجاج يوم التروية (٨ ذي الحجة) وليالي أيام التشريق.",["تُرمى فيها الجمرات في يوم النحر وأيام التشريق","تُسمّى مدينة الخيام لكثرة مخيمات الحجاج"]],
+arafat:["🏜️","عرفات","سهل فسيح شرق مكة يقف فيه الحجاج يوم التاسع من ذي الحجة، والوقوف به ركن الحج الأعظم («الحج عرفة»).",["فيها جبل الرحمة ومسجد نمرة","حدود عرفة معلّمة، وبطن عُرَنة ليس منها"]],
+muzdalifah:["🌙","مزدلفة","موضع بين عرفات ومنى، يبيت فيه الحجاج ليلة العاشر بعد الإفاضة من عرفة، ويجمعون فيه المغرب والعشاء.",["فيها المشعر الحرام الذي ورد ذكره في القرآن","يلتقط الحاج منها حصى الجمرات إن شاء"]],
+jamarat:["🪨","الجمرات","موضع رمي الجمرات في منى، وهو من أعمال يوم النحر وأيام التشريق، وفيه إحياء لسنّة إبراهيم عليه السلام.",["يوم النحر: رمي جمرة العقبة بسبع حصيات","أيام التشريق: رمي الجمرات الثلاث"]]},
+en:{makkah:["🕋","Makkah","The holiest city in Islam, home to the Grand Mosque and the Kaaba, the direction of prayer for Muslims. Hajj begins here and pilgrims return for Tawaf.",["Tawaf al-Ifadah, Sa'i and Tawaf al-Wada are performed here","Miqat boundaries for ihram surround the city"]],
+mina:["⛺","Mina","A valley east of Makkah known as the tent city. Pilgrims stay here on the 8th of Dhul Hijjah and on the nights of the days of Tashreeq.",["The stoning of the Jamarat takes place here","Called the tent city for its huge pilgrim camps"]],
+arafat:["🏜️","Arafat","A wide plain east of Makkah where pilgrims stand on the 9th of Dhul Hijjah. Standing at Arafat is the greatest pillar of Hajj.",["Home to Jabal al-Rahmah and Namirah Mosque","Its boundaries are marked; Batn Uranah is not part of it"]],
+muzdalifah:["🌙","Muzdalifah","An area between Arafat and Mina where pilgrims spend the night of the 10th, combining the Maghrib and Isha prayers.",["Includes al-Mash'ar al-Haram, mentioned in the Quran","Pilgrims may collect pebbles for the Jamarat here"]],
+jamarat:["🪨","The Jamarat","The place in Mina where pilgrims throw pebbles on the Day of Sacrifice and the days of Tashreeq, reviving the example of Prophet Ibrahim (peace be upon him).",["Day of Sacrifice: seven pebbles at Jamrat al-Aqaba","Days of Tashreeq: all three Jamarat are stoned"]]},
+id:{makkah:["🕋","Makkah","Kota paling suci dalam Islam, tempat Masjidil Haram dan Ka'bah, kiblat umat Muslim. Haji dimulai dari sini dan jemaah kembali untuk tawaf.",["Tawaf Ifadah, sa'i, dan Tawaf Wada dilakukan di sini","Miqat tempat berihram mengelilingi kota ini"]],
+mina:["⛺","Mina","Lembah di timur Makkah yang dikenal sebagai kota tenda. Jemaah bermalam di sini pada 8 Dzulhijjah dan malam hari-hari Tasyrik.",["Lempar jumrah dilakukan di sini","Disebut kota tenda karena banyaknya tenda jemaah"]],
+arafat:["🏜️","Arafah","Dataran luas di timur Makkah tempat jemaah wukuf pada 9 Dzulhijjah. Wukuf di Arafah adalah rukun haji terbesar.",["Terdapat Jabal Rahmah dan Masjid Namirah","Batasnya bertanda; Batn Uranah bukan bagian dari Arafah"]],
+muzdalifah:["🌙","Muzdalifah","Area antara Arafah dan Mina tempat jemaah bermalam pada malam 10 Dzulhijjah dan menjamak salat Magrib dan Isya.",["Terdapat Masy'aril Haram yang disebut dalam Al-Qur'an","Jemaah dapat mengumpulkan kerikil jumrah di sini"]],
+jamarat:["🪨","Jumrah","Tempat melempar kerikil di Mina pada Hari Nahr dan hari-hari Tasyrik, menghidupkan teladan Nabi Ibrahim 'alaihissalam.",["Hari Nahr: tujuh kerikil di Jumrah Aqabah","Hari Tasyrik: ketiga jumrah dilempar"]]}};
+const U={ar:["معلومات مهمة","المعلومات للتعريف العام؛ ارجع إلى مرشد شرعي للأحكام."],en:["Key facts","General information only; consult a qualified scholar for rulings."],id:["Fakta penting","Informasi umum; rujuklah ulama untuk hukum."]};
+const M={makkah:makkahMarker,mina:minaMarker,arafat:arafatMarker,muzdalifah:muzdalifahMarker,jamarat:jamaratMarker};
+const ov=document.createElement("div");ov.id="holyInfo";
+ov.innerHTML='<div class="hi-card" role="dialog" aria-modal="true"><button class="hi-x" type="button" aria-label="×">×</button><div class="hi-body"></div></div>';
+document.body.appendChild(ov);
+const close=()=>ov.classList.remove("show");
+ov.addEventListener("click",e=>{if(e.target===ov||e.target.classList.contains("hi-x"))close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+function open(k){const l=D[currentLanguage]?currentLanguage:"ar",p=D[l][k],u=U[l];
+ ov.dir=l==="ar"?"rtl":"ltr";
+ ov.querySelector(".hi-body").innerHTML=(k==="makkah"?'<img src="images/kabba2.jpg" alt="">':"")+"<h3>"+p[0]+" "+p[1]+"</h3><p>"+p[2]+"</p><h4>"+u[0]+"</h4><ul><li>"+p[3].join("</li><li>")+"</li></ul><p class=\"hi-note\">"+u[1]+"</p>";
+ ov.classList.add("show")}
+Object.keys(M).forEach(k=>M[k].on("click",()=>{open(k);setTimeout(()=>M[k].closePopup(),0)}));
+})();
+</script>
+</body>
+</html>
